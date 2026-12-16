@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>NEON RUSH — Cyber Survival</title>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+:root{--cyan:#48f5ff;--pink:#ff3ca6;--purple:#9d68ff;--bg:#050713}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:Rajdhani,Arial,sans-serif}body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#15143a 0%,#080b1b 48%,#03040b 100%)}
+#game{position:relative;width:min(100vw,600px);height:min(100dvh,900px);min-height:500px;overflow:hidden;background:linear-gradient(180deg,rgba(9,13,35,.7),rgba(4,6,17,.95));border:1px solid #29345d;box-shadow:0 0 70px #3424a533,inset 0 0 60px #16275b33}
+canvas{display:block;width:100%;height:100%}.topbar{position:absolute;z-index:2;top:0;left:0;right:0;padding:20px 22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.brand{font:900 17px Orbitron;letter-spacing:3px;color:var(--cyan);text-shadow:0 0 15px #48f5ff88}.brand small{display:block;color:#8393b8;font:600 10px Rajdhani;letter-spacing:4px;margin-top:4px}.stats{display:flex;gap:18px;text-align:right}.stat label{display:block;font:700 9px Orbitron;letter-spacing:2px;color:#8b9abb}.stat strong{font:700 22px Orbitron;color:white;text-shadow:0 0 12px #48f5ff66}.hudline{position:absolute;top:88px;left:22px;right:22px;height:3px;background:#ffffff12;border-radius:9px;overflow:hidden}.hudline span{display:block;width:100%;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));box-shadow:0 0 12px var(--cyan);transition:width .2s}
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:28px;background:linear-gradient(180deg,#050713aa,#050713dd);text-align:center}.panel{width:min(100%,390px);padding:34px 25px;border:1px solid #46518a88;border-radius:22px;background:linear-gradient(145deg,#141a39eF,#090d20f2);box-shadow:0 20px 80px #0009,0 0 35px #6251ff20;backdrop-filter:blur(14px)}.eyebrow{font:700 10px Orbitron;letter-spacing:4px;color:var(--pink);margin-bottom:14px}.logo{font:900 clamp(34px,9vw,54px)/1 Orbitron;letter-spacing:-2px;margin:0;color:#fff;text-shadow:0 0 18px #48f5ff88}.logo span{color:var(--cyan)}.subtitle{color:#a9b6d6;font-size:17px;margin:14px 0 25px}.btn{border:0;border-radius:10px;padding:15px 25px;width:100%;font:900 13px Orbitron;letter-spacing:2px;color:#041018;background:linear-gradient(100deg,var(--cyan),#a4fff8);box-shadow:0 0 25px #48f5ff44;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-2px);box-shadow:0 0 35px #48f5ff88}.hint{font-size:13px;color:#8393b8;margin:17px 0 0}.controls{display:flex;justify-content:center;gap:12px;margin-top:18px}.pill{border:1px solid #52618b;border-radius:8px;padding:7px 12px;color:#b9c9ec;font-size:12px}.hidden{display:none!important}.sound{position:absolute;right:18px;top:102px;z-index:3;border:1px solid #52618b;background:#101832aa;color:#d8eaff;border-radius:9px;padding:7px 10px;font-size:15px;cursor:pointer}.touch{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 25px;pointer-events:none;z-index:3}.touch button{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:1px solid #67f4ff88;background:#10233c88;color:var(--cyan);font-size:25px;box-shadow:0 0 20px #48f5ff22;touch-action:none}.footer{font-size:11px;color:#7181a5;margin-top:20px;letter-spacing:1px}
+@media(min-width:700px){#game{height:min(94vh,900px);border-radius:22px}}@media(max-height:620px){.panel{padding:20px}.subtitle{margin:8px 0 14px}.footer{margin-top:10px}}
+</style></head>
+<body><main id="game"><canvas id="c"></canvas>
+<div class="topbar"><div class="brand">NEON RUSH<small>CYBER SURVIVAL</small></div><div class="stats"><div class="stat"><label>SCORE</label><strong id="score">0000</strong></div><div class="stat"><label>BEST</label><strong id="best">0000</strong></div></div></div><div class="hudline"><span id="progress"></span></div><button class="sound" id="sound" aria-label="Toggle sound">♫</button>
+<div class="overlay" id="start"><div class="panel"><div class="eyebrow">✦ THE GRID IS CALLING ✦</div><h1 class="logo">NEON<br><span>RUSH</span></h1><p class="subtitle">Dodge the chaos. Collect the energy.<br>How long can you survive?</p><button class="btn" id="play">START RUN →</button><div class="controls"><span class="pill">← → MOVE</span><span class="pill">SPACE / TAP</span></div><div class="footer">A FAST-PACED CYBER ARCADE EXPERIENCE</div></div></div>
+<div class="overlay hidden" id="over"><div class="panel"><div class="eyebrow">✦ RUN TERMINATED ✦</div><h2 class="logo" style="font-size:35px">GAME <span>OVER</span></h2><p class="subtitle">Your run is complete.</p><div style="display:flex;justify-content:space-around;margin:22px 0"><div><div class="stat"><label>YOUR SCORE</label><strong id="finalScore">0</strong></div></div><div><div class="stat"><label>BEST SCORE</label><strong id="finalBest">0</strong></div></div></div><button class="btn" id="again">PLAY AGAIN ↻</button><div class="footer">THE GRID NEVER SLEEPS</div></div></div>
+<div class="touch"><button id="left" aria-label="Move left">‹</button><button id="right" aria-label="Move right">›</button></div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),game=document.getElementById('game');
+const $=id=>document.getElementById(id);let W=600,H=900,dpr=1,state='menu',score=0,best=+(localStorage.getItem('neonRushBest')||0),frame=0,speed=4,spawn=0,orbSpawn=0,shake=0,soundOn=true,audio=null,crazySdkReady=false,ending=false;
+$('best').textContent=String(best).padStart(4,'0');
+// CrazyGames HTML5 SDK v3 initialization. The game remains playable if the SDK is unavailable.
+(async()=>{try{if(window.CrazyGames?.SDK){await window.CrazyGames.SDK.init();crazySdkReady=true;console.info('CrazyGames SDK initialized');}}catch(err){console.warn('CrazyGames SDK unavailable:',err);}})();
+function resize(){const r=game.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}window.addEventListener('resize',resize);resize();
+let player={x:W/2,y:H*.78,w:27,h:34,vx:0},obstacles=[],orbs=[],particles=[],stars=[];let keys={left:false,right:false};
+function initStars(){stars=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()*1.7+.3}))}initStars();
+function beep(freq=600,dur=.07,type='sine'){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.06,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function reset(){score=0;frame=0;speed=4;spawn=35;orbSpawn=70;shake=0;obstacles=[];orbs=[];particles=[];player.x=W/2;player.y=H*.78;player.vx=0;$('score').textContent='0000';$('progress').style.width='100%'}
+function start(){reset();state='playing';$('start').classList.add('hidden');$('over').classList.add('hidden');beep(500,.12)}
+async function end(){if(ending)return;ending=true;state='ad';let s=Math.floor(score);if(s>best){best=s;localStorage.setItem('neonRushBest',best)}$('best').textContent=String(best).padStart(4,'0');$('finalScore').textContent=s;$('finalBest').textContent=best;
+ // Request a midgame ad only at the natural game-over break. Failed/unfilled ads never block the game.
+ if(crazySdkReady){try{await window.CrazyGames.SDK.ad.requestAd('midgame');}catch(err){console.info('Midgame ad not shown:',err);}}
+ state='over';$('over').classList.remove('hidden');beep(150,.35,'sawtooth');ending=false;}
+$('play').onclick=start;$('again').onclick=start;$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♫':'♪';beep(500)};
+function setKey(k,v){if(k==='ArrowLeft'||k==='a'||k==='A')keys.left=v;if(k==='ArrowRight'||k==='d'||k==='D')keys.right=v;if(k===' '&&v&&state!=='playing')start()}
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();setKey(e.key,true)});window.addEventListener('keyup',e=>setKey(e.key,false));
+function hold(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))}hold('left','left');hold('right','right');
+let pointerDown=false;canvas.addEventListener('pointerdown',e=>{pointerDown=true;movePointer(e)});canvas.addEventListener('pointermove',e=>{if(pointerDown)movePointer(e)});window.addEventListener('pointerup',()=>pointerDown=false);function movePointer(e){if(state!=='playing')return;let r=canvas.getBoundingClientRect();player.x=(e.clientX-r.left)/r.width*W}
+function burst(x,y,color,n=12){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=Math.random()*4+1;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:35,max:35,color,r:Math.random()*3+1})}}
+function spawnObstacle(){let w=30+Math.random()*38;obstacles.push({x:25+Math.random()*(W-50-w),y:-50,w,h:25+Math.random()*30,v:speed*(.85+Math.random()*.5),rot:Math.random()*.5})}
+function spawnOrb(){orbs.push({x:30+Math.random()*(W-60),y:-25,r:9,phase:Math.random()*6})}
+function hit(a,b){return Math.abs(a.x-b.x)<(a.w/2+b.w/2-5)&&Math.abs(a.y-b.y)<(a.h/2+b.h/2-5)}
+function update(){frame++;if(state==='playing'){
+ score+=.12;speed=4+Math.min(5,score/180);if(keys.left)player.x-=6.5;if(keys.right)player.x+=6.5;player.x=Math.max(20,Math.min(W-20,player.x));
+ spawn--;if(spawn<=0){spawnObstacle();spawn=Math.max(19,55-score/12)}orbSpawn--;if(orbSpawn<=0){spawnOrb();orbSpawn=65+Math.random()*55}
+ obstacles.forEach(o=>o.y+=o.v);orbs.forEach(o=>{o.y+=speed*.8;o.phase+=.08});obstacles=obstacles.filter(o=>o.y<H+60);orbs=orbs.filter(o=>o.y<H+40);
+ for(let o of obstacles){if(hit(player,o)){burst(player.x,player.y,'#ff3ca6',30);shake=14;end();break}}
+ for(let i=orbs.length-1;i>=0;i--){let o=orbs[i];if(Math.hypot(player.x-o.x,player.y-o.y)<25){score+=25;burst(o.x,o.y,'#48f5ff',16);orbs.splice(i,1);beep(850,.08)}}
+ if(frame%6===0)particles.push({x:player.x+(Math.random()-.5)*12,y:player.y+17,vx:(Math.random()-.5)*1.2,vy:2,life:20,max:20,color:'#48f5ff',r:2});
+ $('score').textContent=String(Math.floor(score)).padStart(4,'0');$('progress').style.width=(100-(score%100))+'%';
+ }
+ particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});particles=particles.filter(p=>p.life>0);stars.forEach(s=>{s.y+=(state==='playing'?speed*.55:1)*s.z;if(s.y>H){s.y=0;s.x=Math.random()*W}});if(shake>0)shake*=.8;
+}
+function glow(color,blur){ctx.shadowColor=color;ctx.shadowBlur=blur}
+function draw(){ctx.save();if(shake>1)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.clearRect(-20,-20,W+40,H+40);
+ // perspective grid
+ let horizon=H*.22;let grad=ctx.createLinearGradient(0,horizon,0,H);grad.addColorStop(0,'#111338');grad.addColorStop(1,'#080b1b');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ stars.forEach(s=>{ctx.fillStyle=`rgba(140,205,255,${.2+s.z*.25})`;ctx.fillRect(s.x,s.y,s.z*1.5,s.z*1.5)});
+ ctx.save();ctx.strokeStyle='#5145aa33';ctx.lineWidth=1;for(let i=0;i<13;i++){let y=horizon+Math.pow(i/12,2)*(H-horizon);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let i=-10;i<=10;i++){ctx.beginPath();ctx.moveTo(W/2+i*8,horizon);ctx.lineTo(W/2+i*W/10,H);ctx.stroke()}ctx.restore();
+ // obstacles
+ obstacles.forEach(o=>{ctx.save();ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate(Math.sin(frame*.04+o.x)*.1);glow('#ff3ca6',18);ctx.fillStyle='#3a123d';ctx.strokeStyle='#ff55b5';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-o.w/2,-o.h/2,o.w,o.h,7);ctx.fill();ctx.stroke();ctx.fillStyle='#ffb1df';ctx.fillRect(-o.w*.25,-2,o.w*.5,4);ctx.restore()});
+ // energy orbs
+ orbs.forEach(o=>{ctx.save();glow('#48f5ff',22);ctx.strokeStyle='#48f5ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(o.x,o.y,o.r+Math.sin(o.phase)*2,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#d7ffff';ctx.beginPath();ctx.arc(o.x,o.y,3,0,Math.PI*2);ctx.fill();ctx.restore()});
+ // player ship
+ if(state!=='over'){ctx.save();ctx.translate(player.x,player.y);glow('#48f5ff',24);ctx.fillStyle='#48f5ff';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(19,15);ctx.lineTo(0,9);ctx.lineTo(-19,15);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(5,5);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.fillStyle='#ff3ca6';ctx.beginPath();ctx.moveTo(-6,13);ctx.lineTo(0,26+Math.random()*8);ctx.lineTo(6,13);ctx.fill();ctx.restore()}
+ particles.forEach(p=>{ctx.save();ctx.globalAlpha=p.life/p.max;glow(p.color,10);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.restore()});ctx.restore();
+ if(state==='menu'){ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#48f5ff';ctx.font='12px Orbitron';ctx.textAlign='center';ctx.fillText('◈  SYSTEM ONLINE  ◈',W/2,H*.57);ctx.restore()}
+}
+function loop(){update();draw();requestAnimationFrame(loop)}loop();
+})();
+</script></body></html>
